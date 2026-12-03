@@ -13,6 +13,7 @@ include(CTest)
 
 add_library(redis_clone_core
     src/storage/store.cpp
+    src/command/command_router.cpp
 )
 
 target_include_directories(redis_clone_core
@@ -57,6 +58,7 @@ if(BUILD_TESTING)
     add_executable(redis_clone_tests
         tests/test_main.cpp
         tests/storage/store_test.cpp
+        tests/command/command_router_test.cpp
     )
 
     target_link_libraries(redis_clone_tests
