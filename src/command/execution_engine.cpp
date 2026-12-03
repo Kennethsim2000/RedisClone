@@ -1,5 +1,7 @@
 #include "command/execution_engine.h"
 
+#include <cstdint>
+
 namespace redis_clone
 {
 namespace
@@ -53,6 +55,40 @@ ExecutionEngine::ExecutionEngine(Store& store)
         const auto value = store_.get(command.arguments[0]);
         return value.has_value() ? Response::bulk_string(*value)
                                  : Response::null_bulk_string();
+    });
+
+    router_.register_handler("DEL", [this](const Command& command) {
+        if (command.arguments.empty())
+        {
+            return invalid_arguments("del");
+        }
+
+        std::int64_t deleted = 0;
+        for (const std::string& key : command.arguments)
+        {
+            if (store_.erase(key))
+            {
+                ++deleted;
+            }
+        }
+        return Response::integer_value(deleted);
+    });
+
+    router_.register_handler("EXISTS", [this](const Command& command) {
+        if (command.arguments.empty())
+        {
+            return invalid_arguments("exists");
+        }
+
+        std::int64_t count = 0;
+        for (const std::string& key : command.arguments)
+        {
+            if (store_.contains(key))
+            {
+                ++count;
+            }
+        }
+        return Response::integer_value(count);
     });
 }
 
